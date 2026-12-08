@@ -1,19 +1,35 @@
 # Scrape & Classify
 
-A Vietnamese news headline classification experiment. The original scraping and training notebooks remain as historical examples. The supported offline entry point uses a CSV that you are allowed to process and never requests articles.
+> An offline Vietnamese news headline classifier with a repeatable evaluation and a baseline for comparison.
 
-## Reproduce an evaluation
+The current CLI trains from a UTF-8 CSV you already have. It does not fetch news or require Colab. The original notebooks are retained as research history.
 
-With Python 3.11+, install the dependencies and pass a UTF-8 CSV containing `title` and `category`.
+## Quick start
+
+**Requires:** Python 3.11+ and a CSV with `title` and `category` columns. Use text you are allowed to process and enough examples per category for a stratified split.
 
 ```sh
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-python classify.py path/to/headlines.csv
+python -m pip install -r requirements.txt
+python classify.py path/to/headlines.csv --test-fraction 0.2
 python -m unittest -v
 ```
 
-The evaluator normalizes Vietnamese Unicode, removes duplicate titles before splitting, and rejects labels that conflict for the same normalized title. It uses a stratified holdout and fits TF-IDF only on the training set. It reports accuracy and macro F1 for a linear model and a majority-class baseline. Measure performance on your dataset rather than treating the archived notebook's metrics as a guarantee.
+On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
 
-The notebooks may refer to Colab paths, dependencies and historical website structure. They are not needed for the local workflow. Test data in this repository is synthetic.
+## Pipeline
+
+| Stage | What happens |
+| --- | --- |
+| Prepare | Normalize Vietnamese Unicode and whitespace, remove duplicate headlines, and reject conflicting category labels. |
+| Train | Make a stratified holdout before fitting character-level TF-IDF and a linear SVM. |
+| Evaluate | Compare accuracy and macro F1 with a majority-class baseline on the same holdout. |
+
+## Repository guide
+
+- [classify.py](classify.py): CSV validation, feature pipeline, and evaluation CLI.
+- [test_classify.py](test_classify.py): normalization, duplicate-label handling, and synthetic metric tests.
+- [Web_Scraping.ipynb](Web_Scraping.ipynb) and [main.ipynb](main.ipynb): historical collection and research notebooks that may reference older website structure or Colab paths.
+
+The CLI and three regression tests ran offline on synthetic headlines. The original data was not recopied or crawled, and historical scores are not presented as current performance.
